@@ -1,0 +1,29 @@
+# 编译生成的目标文件与库文件
+*.o
+*.a
+*.so
+*.d
+*.out
+
+
+
+
+output/*
+!output/.gitkeep
+
+# 后续内核驱动编译产生的临时文件
+*.ko
+*.mod
+*.mod.c
+*.order
+*.symvers
+.*.cmd
+.tmp_versions/
+
+# 编辑器、调试器与系统临时文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+core
