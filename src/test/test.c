@@ -77,6 +77,7 @@ int main(){
         perror("open()");
         exit(1);
     }
+    // 设置采集格式的结构体
     struct v4l2_format v4l2_st;
     memset(&v4l2_st,0,sizeof(v4l2_st));
     v4l2_st.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
@@ -89,8 +90,11 @@ int main(){
     }
     printf("width:%d,heigh:%d,pixeformat:%d\n",v4l2_st.fmt.pix.width,v4l2_st.fmt.pix.height,v4l2_st.fmt.pix.pixelformat);
     requestbuf(fd);
+    // 开始填写数据，V4L2_BUF_TYPE_VIDEO_CAPTURE单平面视频采集这条流
     enum v4l2_buf_type type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
     ioctl(fd, VIDIOC_STREAMON, &type);
+
+    // 描述"某一块 buffer"的状态，用于QUERYBUF/QBUF/DQBUF
     struct v4l2_buffer buf;
     memset(&buf,0,sizeof(buf));
     buf.type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
