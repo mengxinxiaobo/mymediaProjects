@@ -1,12 +1,14 @@
 #ifndef UDP_SENDER__H_
 #define UDP_SENDER__H_
 #include <netinet/in.h>
-#include <stdint.h>
 #include <stddef.h>
+#include "tbf.h"
+
 struct udp_sender{
     int sockfd;
     struct sockaddr_in dest_addr;
     uint32_t frame_id;
+    struct tbf tbf_udp_sender;
 };
 
 int udp_sender_init(struct udp_sender * udp_sender,const char *ip,uint16_t port);

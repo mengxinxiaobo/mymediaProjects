@@ -8,10 +8,9 @@
 #include "udp_sender.h"
 #include "proto.h"
 
-#define MAX_FRAG_PAYLOAD 1400
-#define MAX_UDP_PKT_SIZE 1424
+// #define MAX_FRAG_PAYLOAD 1400
+// #define MAX_UDP_PKT_SIZE 1424
 int udp_sender_init(struct udp_sender *udp_sender,const char *ip,uint16_t port){
-
     memset(udp_sender, 0, sizeof(*udp_sender));
     udp_sender->sockfd = socket(AF_INET,SOCK_DGRAM,0);
     if(udp_sender->sockfd  < 0){
@@ -26,7 +25,11 @@ int udp_sender_init(struct udp_sender *udp_sender,const char *ip,uint16_t port){
         close(udp_sender->sockfd);
         return -1;
     }
+    // tbf_init(&udp_sender->tbf_udp_sender, TBF_DEFAULT_RATE_BPS, TBF_DEFAULT_BURST_BYTES);
 
+
+    // 在 tbf.h 或 udp_sender_init 中将桶上限改为 2048 字节（约 1 个数据包大小）
+    tbf_init(&udp_sender->tbf_udp_sender, 500000, 2048);
     return 0;
 }
 
@@ -69,6 +72,7 @@ int udp_send_frame(struct udp_sender *udp_sender, const void *data, size_t len) 
 
         // 发送实际有效长度（24B 包头 + 本片图像字节数）
         size_t pkt_len = sizeof(struct video_pkt_hdr) + chunk_len;
+        tbf_consume(&udp_sender->tbf_udp_sender, pkt_len);
         ssize_t sent = sendto(udp_sender->sockfd, pkt_buf, pkt_len, 0,
                               (struct sockaddr *)&udp_sender->dest_addr,
                               sizeof(udp_sender->dest_addr));
